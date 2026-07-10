@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="dashboard-container">
+
+<div class="header-user">
+<h2>💬 Meu Painel</h2>
+<div>
+<a href="/recarga" class="logout-btn" style="text-decoration:none;background:#ff6b35;margin-right:10px;display:inline-block">💳 Recarregar</a>
+<button class="logout-btn" onclick="logout()">Sair</button>
+</div>
+</div>
+
+<div class="stats">
+<div class="stat-card"><h2 id="credits-count">-</h2><p>Créditos</p></div>
+<div class="stat-card"><h2 id="contacts-count">-</h2><p>Contatos</p></div>
+<div class="stat-card"><h2 id="wa-status">-</h2><p>WhatsApp</p></div>
+</div>
+
+<div class="tabs">
+<button class="tab active" onclick="showSection('whatsapp', this)">📱 WhatsApp</button>
+<button class="tab" onclick="showSection('contacts', this)">📇 Contatos</button>
+<button class="tab" onclick="showSection('templates', this)">📝 Templates</button>
+<button class="tab" onclick="showSection('send', this)">🚀 Enviar Texto</button>
+<button class="tab" onclick="showSection('media', this)">🖼️ Enviar Mídia</button>
+<button class="tab" onclick="showSection('schedule', this)">⏰ Agendar</button>
+</div>
+
+<div id="section-whatsapp">
+<div class="card">
+<h3>Conectar WhatsApp</h3>
+<button class="btn" onclick="connectWhatsApp()">Gerar QR Code</button>
+<button class="btn btn-secondary" onclick="checkStatus()">Verificar Status</button>
+</div>
+<div id="qr-display" class="qr-container hidden">
+<h3>Escaneie</h3>
+<img id="qr-image" src="" alt="QR">
+</div>
+</div>
+
+<div id="section-contacts" class="hidden">
+<div class="card">
+<h3>Adicionar Contato</h3>
+<div class="form-group"><label>Nome</label><input type="text" id="contact-name"></div>
+<div class="form-group"><label>Telefone</label><input type="text" id="contact-phone"></div>
+<button class="btn" onclick="addContact()">Adicionar</button>
+</div>
+<div class="card">
+<h3>Importar CSV</h3>
+<div class="form-group"><input type="file" id="csv-file" accept=".csv,.xlsx,.xls"></div>
+<button class="btn" onclick="importCsv()">Importar</button>
+</div>
+<div class="card">
+<h3>Meus Contatos</h3>
+<button class="btn btn-secondary" onclick="loadContacts()">Atualizar</button>
+<table><thead><tr><th>Nome</th><th>Telefone</th><th>Ação</th></tr></thead><tbody id="contacts-body"></tbody></table>
+</div>
+</div>
+
+<div id="section-templates" class="hidden">
+<div class="card">
+<h3>Criar Template</h3>
+<div class="form-group"><label>Título</label><input type="text" id="template-title"></div>
+<div class="form-group"><label>Conteúdo</label><textarea id="template-content" rows="5"></textarea></div>
+<button class="btn" onclick="saveTemplate()">Salvar</button>
+<button class="btn btn-secondary" id="cancel-edit-btn" onclick="cancelEdit()" style="display:none">Cancelar</button>
+</div>
+<div class="card">
+<h3>Meus Templates</h3>
+<button class="btn btn-secondary" onclick="loadTemplates()">Atualizar</button>
+<div id="templates-list" style="margin-top:15px"></div>
+</div>
+</div>
+
+<div id="section-send" class="hidden">
+<div class="card">
+<h3>Envio Individual</h3>
+<div class="form-group"><label>Número</label><input type="text" id="send-number"></div>
+<div class="form-group"><label>Mensagem</label><textarea id="send-text" rows="4"></textarea></div>
+<button class="btn" onclick="sendSingle()">Enviar</button>
+</div>
+<div class="card">
+<h3>Envio em Massa</h3>
+<button class="btn btn-secondary" onclick="loadContactsForBulk('bulk-contacts')">Carregar Contatos</button>
+<div id="bulk-contacts" style="max-height:200px;overflow-y:auto;margin:15px 0;padding:10px;background:white;border-radius:8px"></div>
+<div class="form-group"><label>Mensagem</label><textarea id="bulk-text" rows="5"></textarea></div>
+<div style="background:#fff9e6;padding:12px;border-radius:8px;margin-bottom:15px">
+<strong>Template:</strong>
+<select id="template-select-bulk" onchange="loadTemplateToBulk()" style="width:100%;padding:8px;margin-top:8px">
+<option value="">-- Selecione --</option>
+</select>
+</div>
+<div style="margin-bottom:15px">
+<button type="button" onclick="insertVar('bulk-text','{nome}')" style="background:#128C7E;color:white;border:none;padding:5px 10px;border-radius:12px;margin-right:5px;cursor:pointer">{nome}</button>
+<button type="button" onclick="insertVar('bulk-text','{primeiro_nome}')" style="background:#128C7E;color:white;border:none;padding:5px 10px;border-radius:12px;margin-right:5px;cursor:pointer">{primeiro_nome}</button>
+<button type="button" onclick="insertVar('bulk-text','{telefone}')" style="background:#128C7E;color:white;border:none;padding:5px 10px;border-radius:12px;cursor:pointer">{telefone}</button>
+</div>
+<button class="btn" onclick="sendBulk()">Enviar em Massa</button>
+</div>
+</div>
+
+<div id="section-media" class="hidden">
+<div class="card">
+<h3>Envio de Mídia Individual</h3>
+<div class="form-group"><label>Número</label><input type="text" id="media-number"></div>
+<div class="form-group"><label>Arquivo</label><input type="file" id="media-file"></div>
+<div class="form-group"><label>Legenda</label><textarea id="media-caption" rows="3"></textarea></div>
+<button class="btn" onclick="sendMediaSingle()">Enviar Mídia</button>
+</div>
+<div class="card">
+<h3>Envio de Mídia em Massa</h3>
+<button class="btn btn-secondary" onclick="loadContactsForBulk('bulk-media-contacts')">Carregar Contatos</button>
+<div id="bulk-media-contacts" style="max-height:200px;overflow-y:auto;margin:15px 0;padding:10px;background:white;border-radius:8px"></div>
+<div class="form-group"><label>Arquivo</label><input type="file" id="bulk-media-file"></div>
+<div class="form-group"><label>Legenda</label><textarea id="bulk-media-caption" rows="4"></textarea></div>
+<button class="btn" onclick="sendBulkMedia()">Enviar em Massa</button>
+</div>
+</div>
+
+<div id="section-schedule" class="hidden">
+<div class="card">
+<h3>Agendar Mensagem</h3>
+<div class="form-group"><label>Título</label><input type="text" id="schedule-title"></div>
+<div class="form-group"><label>Data e Hora</label><input type="datetime-local" id="schedule-datetime"></div>
+<div class="form-group">
+<label>Contatos:</label>
+<button class="btn btn-secondary" onclick="loadContactsForBulk('bulk-schedule-contacts')">Carregar</button>
+<div id="bulk-schedule-contacts" style="max-height:200px;overflow-y:auto;margin:15px 0;padding:10px;background:white;border-radius:8px"></div>
+</div>
+<div class="form-group"><label>Mensagem</label><textarea id="schedule-content" rows="5"></textarea></div>
+<button class="btn" onclick="createSchedule()">Agendar</button>
+</div>
+<div class="card">
+<h3>Meus Agendamentos</h3>
+<button class="btn btn-secondary" onclick="loadSchedules()">Atualizar</button>
+<div id="schedules-list" style="margin-top:15px"></div>
+</div>
+</div>
+
+<div id="message"></div>
+</div>
+
+<script src="/static/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Disparo WhatsApp</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="login-page">
+    <div class="container">
+        <div class="logo">
+            <h1>💬 Disparo WhatsApp</h1>
+            <p>Faça login para continuar</p>
+        </div>
+
+        <div class="tabs">
+            <button type="button" class="tab active" id="tab-user-btn" onclick="showTab('user', this)">Usuário</button>
+            <button type="button" class="tab" id="tab-admin-btn" onclick="showTab('admin', this)">Admin</button>
+        </div>
+
+        <div id="user-tab">
+            <div id="step-1">
+                <div class="form-group">
+                    <label>Email ou Telefone</label>
+                    <input type="text" id="identifier" placeholder="seu@email.com ou 5544999999999">
+                </div>
+                <button type="button" class="btn" onclick="requestCode()">Receber Código</button>
+            </div>
+
+            <div id="step-2" class="hidden">
+                <div class="form-group">
+                    <label>Código de Verificação</label>
+                    <input type="text" id="code" placeholder="Digite o código de 6 dígitos" maxlength="6">
+                </div>
+                <button type="button" class="btn" onclick="verifyCode()">Entrar</button>
+                <button type="button" class="btn btn-secondary" onclick="voltarStep1()">Voltar</button>
+            </div>
+        </div>
+
+        <div id="admin-tab" class="hidden">
+            <div class="form-group">
+                <label>Email do Admin</label>
+                <input type="email" id="admin-email" placeholder="seu@email.com">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="admin-password" placeholder="Sua senha">
+            </div>
+            <button type="button" class="btn" onclick="adminLogin()">Entrar como Admin</button>
+        </div>
+
+        <div id="message"></div>
+    </div>
+
+    <script>
+        const API = window.location.origin;
+
+        function showTab(tab, btn) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            
+            if (tab === 'user') {
+                document.getElementById('user-tab').classList.remove('hidden');
+                document.getElementById('admin-tab').classList.add('hidden');
+            } else {
+                document.getElementById('user-tab').classList.add('hidden');
+                document.getElementById('admin-tab').classList.remove('hidden');
+            }
+        }
+
+        function showMessage(text, type) {
+            type = type || 'success';
+            const msg = document.getElementById('message');
+            msg.innerHTML = '<div class="message ' + type + '">' + text + '</div>';
+            setTimeout(function() { msg.innerHTML = ''; }, 8000);
+        }
+
+        async function requestCode() {
+            console.log('Botao Receber Codigo clicado');
+            const identifier = document.getElementById('identifier').value.trim();
+            
+            if (!identifier) {
+                showMessage('Digite email ou telefone', 'error');
+                return;
+            }
+
+            showMessage('Enviando codigo...', 'success');
+
+            try {
+                const res = await fetch(API + '/auth/request-code', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({identifier: identifier})
+                });
+                
+                const data = await res.json();
+                console.log('Resposta:', data);
+                
+                if (res.ok) {
+                    localStorage.setItem('identifier', identifier);
+                    document.getElementById('step-1').classList.add('hidden');
+                    document.getElementById('step-2').classList.remove('hidden');
+                    
+                    if (data.codigo_debug) {
+                        showMessage('Codigo: ' + data.codigo_debug, 'success');
+                    } else {
+                        showMessage(data.message || 'Codigo enviado!', 'success');
+                    }
+                } else {
+                    showMessage(data.detail || 'Erro ao enviar', 'error');
+                }
+            } catch (e) {
+                console.error('Erro:', e);
+                showMessage('Erro de conexao: ' + e.message, 'error');
+            }
+        }
+
+        async function verifyCode() {
+            const code = document.getElementById('code').value.trim();
+            const identifier = localStorage.getItem('identifier');
+            
+            if (!code) {
+                showMessage('Digite o codigo', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(API + '/auth/verify-code', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({identifier: identifier, code: code})
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    localStorage.setItem('token', data.access_token);
+                    localStorage.setItem('is_admin', 'false');
+                    showMessage('Login realizado!', 'success');
+                    setTimeout(function() { window.location.href = '/dashboard'; }, 1000);
+                } else {
+                    showMessage(data.detail || 'Codigo invalido', 'error');
+                }
+            } catch (e) {
+                showMessage('Erro de conexao', 'error');
+            }
+        }
+
+        function voltarStep1() {
+            document.getElementById('step-1').classList.remove('hidden');
+            document.getElementById('step-2').classList.add('hidden');
+        }
+
+        async function adminLogin() {
+            const email = document.getElementById('admin-email').value.trim();
+            const password = document.getElementById('admin-password').value.trim();
+            
+            if (!email || !password) {
+                showMessage('Preencha email e senha', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(API + '/auth/admin/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({email: email, password: password})
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    localStorage.setItem('token', data.access_token);
+                    localStorage.setItem('is_admin', 'true');
+                    showMessage('Login admin!', 'success');
+                    setTimeout(function() { window.location.href = '/admin'; }, 1000);
+                } else {
+                    showMessage(data.detail || 'Credenciais invalidas', 'error');
+                }
+            } catch (e) {
+                showMessage('Erro de conexao', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

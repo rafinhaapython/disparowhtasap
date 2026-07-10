@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disparo WhatsApp - Envie mensagens em massa</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+    body {
+        background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+    
+    .navbar {
+        background: rgba(255,255,255,0.95);
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .navbar h2 {
+        color: #128C7E;
+        margin: 0;
+    }
+    
+    .nav-btn {
+        background: #25D366;
+        color: white;
+        padding: 10px 25px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+    
+    .nav-btn:hover {
+        background: #128C7E;
+    }
+    
+    .hero {
+        color: white;
+        text-align: center;
+        padding: 80px 20px;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .hero h1 {
+        font-size: 48px;
+        margin-bottom: 20px;
+        text-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+    }
+    
+    .hero p {
+        font-size: 20px;
+        margin-bottom: 30px;
+        opacity: 0.95;
+    }
+    
+    .cta-btn {
+        background: white;
+        color: #128C7E;
+        padding: 15px 40px;
+        border-radius: 30px;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 18px;
+        display: inline-block;
+        transition: 0.3s;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .cta-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    }
+    
+    .features {
+        background: white;
+        padding: 60px 20px;
+    }
+    
+    .features-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .features h2 {
+        text-align: center;
+        color: #128C7E;
+        margin-bottom: 40px;
+        font-size: 36px;
+    }
+    
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 30px;
+    }
+    
+    .feature-card {
+        background: #f8f9fa;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        transition: 0.3s;
+        border: 2px solid transparent;
+    }
+    
+    .feature-card:hover {
+        border-color: #25D366;
+        transform: translateY(-5px);
+    }
+    
+    .feature-card .icon {
+        font-size: 50px;
+        margin-bottom: 15px;
+    }
+    
+    .feature-card h3 {
+        color: #128C7E;
+        margin-bottom: 10px;
+    }
+    
+    .feature-card p {
+        color: #666;
+        line-height: 1.6;
+    }
+    
+    .how-it-works {
+        background: #f8f9fa;
+        padding: 60px 20px;
+    }
+    
+    .how-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .how-it-works h2 {
+        text-align: center;
+        color: #128C7E;
+        margin-bottom: 40px;
+        font-size: 36px;
+    }
+    
+    .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+    }
+    
+    .step {
+        text-align: center;
+        padding: 20px;
+    }
+    
+    .step-number {
+        background: #25D366;
+        color: white;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: bold;
+        margin: 0 auto 15px;
+    }
+    
+    .step h3 {
+        color: #128C7E;
+        margin-bottom: 10px;
+    }
+    
+    .step p {
+        color: #666;
+    }
+    
+    .cta-section {
+        background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+        color: white;
+        text-align: center;
+        padding: 80px 20px;
+    }
+    
+    .cta-section h2 {
+        font-size: 36px;
+        margin-bottom: 15px;
+    }
+    
+    .cta-section p {
+        font-size: 18px;
+        margin-bottom: 30px;
+        opacity: 0.95;
+    }
+    
+    .footer {
+        background: #128C7E;
+        color: white;
+        text-align: center;
+        padding: 20px;
+        font-size: 14px;
+    }
+    
+    .footer a {
+        color: white;
+        text-decoration: none;
+    }
+    
+    @media (max-width: 600px) {
+        .hero h1 {
+            font-size: 32px;
+        }
+        .hero p {
+            font-size: 16px;
+        }
+        .features h2, .how-it-works h2, .cta-section h2 {
+            font-size: 28px;
+        }
+    }
+</style>
+</head>
+<body>
+    <nav class="navbar">
+        <h2>💬 Disparo WhatsApp</h2>
+        <a href="/login" class="nav-btn">Entrar</a>
+    </nav>
+
+    <section class="hero">
+        <h1>Envie Mensagens em Massa no WhatsApp</h1>
+        <p>A forma mais fácil de comunicar com seus clientes. Ganhe 50 mensagens gratuitas ao se cadastrar!</p>
+        <a href="/login" class="cta-btn">Começar Agora - Grátis</a>
+    </section>
+
+    <section class="features">
+        <div class="features-container">
+            <h2>Por que escolher nosso serviço?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="icon">🚀</div>
+                    <h3>Fácil de Usar</h3>
+                    <p>Interface simples e intuitiva. Comece a enviar mensagens em minutos!</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🎁</div>
+                    <h3>50 Grátis</h3>
+                    <p>Todo novo usuário ganha 50 mensagens gratuitas para testar sem compromisso.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">📇</div>
+                    <h3>Importe Contatos</h3>
+                    <p>Cadastre manualmente ou importe uma planilha CSV/Excel com todos seus contatos.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">📱</div>
+                    <h3>Seu WhatsApp</h3>
+                    <p>Cada usuário conecta seu próprio WhatsApp através de QR Code seguro.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">⏱️</div>
+                    <h3>Envio Seguro</h3>
+                    <p>Delay automático entre mensagens para proteger seu número de banimentos.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">💳</div>
+                    <h3>Recarga Fácil</h3>
+                    <p>Precisa de mais mensagens? Entre em contato e recarregue rapidamente.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="how-it-works">
+        <div class="how-container">
+            <h2>Como funciona?</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Cadastre-se</h3>
+                    <p>Crie sua conta grátis em segundos usando seu email</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Conecte WhatsApp</h3>
+                    <p>Escaneie o QR Code para conectar sua conta</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Adicione Contatos</h3>
+                    <p>Cadastre manualmente ou importe planilha</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Envie Mensagens</h3>
+                    <p>Dispare em massa para toda sua lista!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <h2>Pronto para começar?</h2>
+        <p>Ganhe 50 mensagens gratuitas agora mesmo!</p>
+        <a href="/login" class="cta-btn">Criar Conta Grátis</a>
+    </section>
+
+    <footer class="footer">
+        <p>&copy; 2026 Disparo WhatsApp - Todos os direitos reservados</p>
+        <p>Contato: <a href="https://wa.me/5544988324573">(44) 98832-4573</a></p>
+    </footer>
+</body>
+</html>

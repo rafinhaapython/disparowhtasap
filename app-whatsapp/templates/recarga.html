@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recarregar Créditos - Disparo WhatsApp</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+    .recarga-container {
+        max-width: 600px;
+        margin: 40px auto;
+    }
+    
+    .credit-display {
+        background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 15px;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .credit-display h1 {
+        font-size: 72px;
+        margin: 0;
+    }
+    
+    .credit-display p {
+        font-size: 18px;
+        opacity: 0.9;
+    }
+    
+    .package {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 2px solid transparent;
+        transition: 0.3s;
+        cursor: pointer;
+    }
+    
+    .package:hover {
+        border-color: #25D366;
+        transform: translateY(-2px);
+    }
+    
+    .package.selected {
+        border-color: #25D366;
+        background: #f0fdf4;
+    }
+    
+    .package-info h3 {
+        color: #128C7E;
+        margin: 0;
+        font-size: 24px;
+    }
+    
+    .package-info p {
+        color: #666;
+        margin: 5px 0 0 0;
+        font-size: 14px;
+    }
+    
+    .package-badge {
+        background: #25D366;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+    
+    .package.popular::before {
+        content: 'MAIS POPULAR';
+        position: absolute;
+        background: #ff6b35;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: bold;
+        margin-top: -30px;
+    }
+    
+    .package.popular {
+        position: relative;
+    }
+    
+    .whatsapp-btn {
+        display: block;
+        background: #25D366;
+        color: white;
+        text-align: center;
+        padding: 18px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 18px;
+        margin-top: 20px;
+        transition: 0.3s;
+    }
+    
+    .whatsapp-btn:hover {
+        background: #128C7E;
+        transform: scale(1.02);
+    }
+    
+    .info-box {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+        color: #856404;
+    }
+</style>
+</head>
+<body>
+    <div class="dashboard-container recarga-container">
+        <div class="header-user">
+            <h2>💳 Recarregar Créditos</h2>
+            <a href="/dashboard" class="logout-btn" style="text-decoration:none;display:inline-block">Voltar</a>
+        </div>
+
+        <div class="credit-display">
+            <p>Seus créditos atuais:</p>
+            <h1 id="current-credits">-</h1>
+            <p>mensagens disponíveis</p>
+        </div>
+
+        <div class="card">
+            <h3>💰 Escolha um pacote:</h3>
+            <p style="color:#666;margin-bottom:20px">Clique no pacote desejado para selecionar.</p>
+            
+            <div class="package" data-amount="100" onclick="selectPackage(this)">
+                <div class="package-info">
+                    <h3>100 mensagens</h3>
+                    <p>Ideal para começar</p>
+                </div>
+                <div class="package-badge">R$ 29,90</div>
+            </div>
+            
+            <div class="package popular" data-amount="500" onclick="selectPackage(this)">
+                <div class="package-info">
+                    <h3>500 mensagens</h3>
+                    <p>Melhor custo-benefício</p>
+                </div>
+                <div class="package-badge">R$ 99,90</div>
+            </div>
+            
+            <div class="package" data-amount="1000" onclick="selectPackage(this)">
+                <div class="package-info">
+                    <h3>1.000 mensagens</h3>
+                    <p>Para uso intensivo</p>
+                </div>
+                <div class="package-badge">R$ 179,90</div>
+            </div>
+            
+            <div class="package" data-amount="5000" onclick="selectPackage(this)">
+                <div class="package-info">
+                    <h3>5.000 mensagens</h3>
+                    <p>Para empresas</p>
+                </div>
+                <div class="package-badge">R$ 599,90</div>
+            </div>
+            
+            <a id="whatsapp-link" href="#" class="whatsapp-btn" onclick="return sendWhatsApp()">
+                📱 Falar com Suporte no WhatsApp
+            </a>
+            
+            <div class="info-box">
+                <strong>ℹ️ Como funciona:</strong><br>
+                1. Selecione o pacote desejado<br>
+                2. Clique no botão do WhatsApp<br>
+                3. Realize o pagamento via PIX<br>
+                4. Após confirmação, seus créditos serão adicionados<br><br>
+                <strong>💰 Formas de pagamento:</strong> PIX
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var API = window.location.origin;
+        var TOKEN = localStorage.getItem('token');
+        var SELECTED_PACKAGE = null;
+        var USER_INFO = null;
+
+        if (!TOKEN) {
+            window.location.href = '/login';
+        }
+
+        // Carregar creditos atuais
+        fetch(API + '/auth/me', {
+            headers: {'Authorization': 'Bearer ' + TOKEN}
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            document.getElementById('current-credits').textContent = data.credits || 0;
+            USER_INFO = data;
+        });
+
+        function selectPackage(el) {
+            var packages = document.querySelectorAll('.package');
+            for (var i = 0; i < packages.length; i++) {
+                packages[i].classList.remove('selected');
+            }
+            el.classList.add('selected');
+            SELECTED_PACKAGE = el.getAttribute('data-amount');
+        }
+
+        function sendWhatsApp() {
+            if (!SELECTED_PACKAGE) {
+                alert('Selecione um pacote primeiro!');
+                return false;
+            }
+            
+            var userId = USER_INFO ? USER_INFO.id : '?';
+            var userEmail = USER_INFO ? (USER_INFO.email || USER_INFO.phone || '') : '';
+            
+            var message = 'Olá! Gostaria de recarregar meus créditos.\n\n';
+            message += '📦 Pacote: ' + SELECTED_PACKAGE + ' mensagens\n';
+            message += '👤 ID do usuário: ' + userId + '\n';
+            if (userEmail) {
+                message += '📧 Email/Tel: ' + userEmail + '\n';
+            }
+            message += '\nPor favor, me envie a chave PIX para pagamento. Obrigado!';
+            
+            var url = 'https://wa.me/5544988324573?text=' + encodeURIComponent(message);
+            window.open(url, '_blank');
+            return false;
+        }
+    </script>
+</body>
+</html>

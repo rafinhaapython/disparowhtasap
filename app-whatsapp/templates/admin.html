@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Disparo WhatsApp</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header-user">
+            <h2>👑 Painel Administrador</h2>
+            <button class="logout-btn" onclick="logout()">Sair</button>
+        </div>
+
+        <!-- ESTATISTICAS -->
+        <div class="stats">
+            <div class="stat-card">
+                <h2 id="total-users">-</h2>
+                <p>Total de Usuários</p>
+            </div>
+            <div class="stat-card">
+                <h2 id="total-verified">-</h2>
+                <p>Usuários Verificados</p>
+            </div>
+            <div class="stat-card">
+                <h2 id="total-credits">-</h2>
+                <p>Créditos Distribuídos</p>
+            </div>
+        </div>
+
+        <!-- LISTA DE USUARIOS -->
+        <div class="card">
+            <h3>👥 Todos os Usuários</h3>
+            <button class="btn btn-secondary" onclick="loadUsers()" style="width:auto;padding:8px 20px;margin-bottom:15px">🔄 Atualizar Lista</button>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Email</th>
+                        <th>Telefone</th>
+                        <th>Créditos</th>
+                        <th>Verificado</th>
+                        <th>Cadastrado em</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="users-body">
+                    <tr><td colspan="7" style="text-align:center">Carregando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ADICIONAR CREDITOS -->
+        <div class="card">
+            <h3>💳 Recarregar Créditos</h3>
+            <p>Digite o ID do usuário e a quantidade de créditos que deseja adicionar.</p>
+            
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end">
+                <div class="form-group" style="margin:0">
+                    <label>ID do Usuário</label>
+                    <input type="number" id="add-user-id" placeholder="Ex: 2">
+                </div>
+                <div class="form-group" style="margin:0">
+                    <label>Quantidade de Créditos</label>
+                    <input type="number" id="add-amount" placeholder="Ex: 100">
+                </div>
+                <button class="btn" style="width:auto;padding:12px 25px" onclick="addCredits()">➕ Adicionar</button>
+            </div>
+        </div>
+
+        <!-- REMOVER CREDITOS -->
+        <div class="card">
+            <h3>➖ Remover Créditos</h3>
+            
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end">
+                <div class="form-group" style="margin:0">
+                    <label>ID do Usuário</label>
+                    <input type="number" id="remove-user-id" placeholder="Ex: 2">
+                </div>
+                <div class="form-group" style="margin:0">
+                    <label>Quantidade de Créditos</label>
+                    <input type="number" id="remove-amount" placeholder="Ex: 50">
+                </div>
+                <button class="btn btn-danger" style="width:auto;padding:12px 25px" onclick="removeCredits()">➖ Remover</button>
+            </div>
+        </div>
+
+        <div id="message"></div>
+    </div>
+
+    <script>
+        const API = window.location.origin;
+        const TOKEN = localStorage.getItem('token');
+        const IS_ADMIN = localStorage.getItem('is_admin');
+
+        if (!TOKEN || IS_ADMIN !== 'true') {
+            window.location.href = '/';
+        }
+
+        const authHeaders = {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${TOKEN}`
+        };
+
+        function showMessage(text, type = 'success') {
+            const msg = document.getElementById('message');
+            msg.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => msg.innerHTML = '', 5000);
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/';
+        }
+
+        async function loadUsers() {
+            try {
+                const res = await fetch(`${API}/admin/users`, {headers: authHeaders});
+                
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403) {
+                        showMessage('Sessão expirada. Faça login novamente.', 'error');
+                        setTimeout(logout, 2000);
+                        return;
+                    }
+                    throw new Error('Erro ao carregar');
+                }
+                
+                const users = await res.json();
+                const tbody = document.getElementById('users-body');
+                
+                // Estatisticas
+                document.getElementById('total-users').textContent = users.length;
+                document.getElementById('total-verified').textContent = users.filter(u => u.is_verified).length;
+                document.getElementById('total-credits').textContent = users.reduce((sum, u) => sum + u.credits, 0);
+                
+                if (users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center">Nenhum usuário cadastrado</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = '';
+                users.forEach(u => {
+                    const date = new Date(u.created_at).toLocaleDateString('pt-BR');
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><strong>${u.id}</strong></td>
+                            <td>${u.email || '-'}</td>
+                            <td>${u.phone || '-'}</td>
+                            <td><span class="badge">${u.credits}</span></td>
+                            <td>${u.is_verified ? '✅' : '❌'}</td>
+                            <td>${date}</td>
+                            <td>
+                                <button class="btn btn-danger" style="width:auto;padding:6px 12px;margin:0;font-size:12px" onclick="deleteUser(${u.id})">🗑️ Excluir</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (e) {
+                showMessage('Erro ao carregar usuários', 'error');
+            }
+        }
+
+        async function addCredits() {
+            const user_id = parseInt(document.getElementById('add-user-id').value);
+            const amount = parseInt(document.getElementById('add-amount').value);
+            
+            if (!user_id || !amount) {
+                showMessage('Preencha ID e quantidade', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API}/admin/add-credits`, {
+                    method: 'POST',
+                    headers: authHeaders,
+                    body: JSON.stringify({user_id, amount})
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    showMessage(`✅ ${amount} créditos adicionados! Novo saldo: ${data.novos_creditos}`, 'success');
+                    document.getElementById('add-user-id').value = '';
+                    document.getElementById('add-amount').value = '';
+                    loadUsers();
+                } else {
+                    showMessage(data.detail || 'Erro ao adicionar', 'error');
+                }
+            } catch (e) {
+                showMessage('Erro de conexão', 'error');
+            }
+        }
+
+        async function removeCredits() {
+            const user_id = parseInt(document.getElementById('remove-user-id').value);
+            const amount = parseInt(document.getElementById('remove-amount').value);
+            
+            if (!user_id || !amount) {
+                showMessage('Preencha ID e quantidade', 'error');
+                return;
+            }
+
+            if (!confirm(`Remover ${amount} créditos do usuário ID ${user_id}?`)) return;
+
+            try {
+                const res = await fetch(`${API}/admin/remove-credits`, {
+                    method: 'POST',
+                    headers: authHeaders,
+                    body: JSON.stringify({user_id, amount})
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    showMessage(`➖ ${amount} créditos removidos. Saldo atual: ${data.creditos_atuais}`, 'success');
+                    document.getElementById('remove-user-id').value = '';
+                    document.getElementById('remove-amount').value = '';
+                    loadUsers();
+                } else {
+                    showMessage(data.detail || 'Erro ao remover', 'error');
+                }
+            } catch (e) {
+                showMessage('Erro de conexão', 'error');
+            }
+        }
+
+        async function deleteUser(id) {
+            if (!confirm(`⚠️ Tem CERTEZA que deseja EXCLUIR o usuário ID ${id}?\n\nEssa ação não pode ser desfeita!`)) return;
+
+            try {
+                const res = await fetch(`${API}/admin/users/${id}`, {
+                    method: 'DELETE',
+                    headers: authHeaders
+                });
+                
+                if (res.ok) {
+                    showMessage('Usuário excluído com sucesso', 'success');
+                    loadUsers();
+                } else {
+                    const data = await res.json();
+                    showMessage(data.detail || 'Erro ao excluir', 'error');
+                }
+            } catch (e) {
+                showMessage('Erro de conexão', 'error');
+            }
+        }
+
+        // Carregar usuarios ao iniciar
+        loadUsers();
+    </script>
+</body>
+</html>
